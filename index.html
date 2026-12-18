@@ -104,6 +104,10 @@ function contractAddress() {
   if (!address) throw new Error("Deploy the contract first, or paste a GrantProof contract address.");
   return address;
 }
+async function estimatedFees() {
+  const estimate = await client.estimateTransactionFees();
+  return { distribution: estimate.distribution, feeValue: estimate.feeValue };
+}
 async function waitAccepted(hash) {
   return client.waitForTransactionReceipt({ hash, status: TransactionStatus.ACCEPTED, interval: 5000, retries: 120 });
 }
@@ -121,7 +125,7 @@ $("deployBtn").onclick = () => busy($("deployBtn"), "Deploying - waiting for con
   await ensureAccount();
   out("Fetching contract source from GitHub and deploying to studionet. This can take a few minutes...");
   const code = await (await fetch("https://raw.githubusercontent.com/DeeLea/grantproof-genlayer/main/contracts/grant_proof.py")).text();
-  const hash = await client.deployContract({ code, args: [] });
+  const hash = await client.deployContract({ code, args: [], fees: await estimatedFees() });
   out("Deploy transaction sent: " + hash + "\nWaiting for validators to accept it...");
   const receipt = await waitAccepted(hash);
   const address = receipt?.data?.contract_address || receipt?.contractAddress || receipt?.data?.contractAddress;
@@ -132,20 +136,18 @@ $("deployBtn").onclick = () => busy($("deployBtn"), "Deploying - waiting for con
 });
 $("createBtn").onclick = () => busy($("createBtn"), "Registering milestone...", async () => {
   await ensureAccount();
-  const hash = await client.writeContract({ address: contractAddress(), functionName: "create_milestone", args: [$("milestoneId").value.trim(), $("title").value.trim(), $("criteria").value.trim(), $("repo").value.trim()], value: 0n });
+  const hash = await client.writeContract({ address: contractAddress(), functionName: "create_milestone", args: [$("milestoneId").value.trim(), $("title").value.trim(), $("criteria").value.trim(), $("repo").value.trim()], value: 0n, fees: await estimatedFees() });
   out("Milestone transaction sent: " + hash + "\nWaiting for acceptance...");
   await waitAccepted(hash);
-  const stored = await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] });
-  showRecord(stored);
+  showRecord(await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] }));
 });
 $("verifyBtn").onclick = () => busy($("verifyBtn"), "Verifying live GitHub evidence...", async () => {
   await ensureAccount();
   out("Validators are fetching the GitHub repository and judging it against the registered criteria. Consensus can take a few minutes...");
-  const hash = await client.writeContract({ address: contractAddress(), functionName: "verify_milestone", args: [$("milestoneId").value.trim()], value: 0n });
+  const hash = await client.writeContract({ address: contractAddress(), functionName: "verify_milestone", args: [$("milestoneId").value.trim()], value: 0n, fees: await estimatedFees() });
   out("Verification transaction sent: " + hash + "\nWaiting for validator consensus...");
   await waitAccepted(hash);
-  const stored = await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] });
-  showRecord(stored);
+  showRecord(await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] }));
 });
 $("readBtn").onclick = () => busy($("readBtn"), "Reading...", async () => {
   await ensureAccount();
