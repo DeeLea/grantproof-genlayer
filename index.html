@@ -35,14 +35,14 @@ a{color:#8ee6b5}.small{color:var(--muted);font-size:14px;line-height:1.55}
 <p class="lead">Funders should not release the next grant tranche on a screenshot. Register a milestone and its acceptance criteria once, then let GenLayer validators fetch the public GitHub repository live, judge the evidence, and store the consensus verdict on-chain.</p>
 <div class="steps">
 <div class="step"><b>1. Register</b><span>The funder locks the milestone title, criteria, and evidence repository into the contract.</span></div>
-<div class="step"><b>2. Verify live</b><span>Validators fetch GitHub API metadata and the README at verification time - not a stale claim.</span></div>
+<div class="step"><b>2. Verify live</b><span>Validators fetch the GitHub repository page and the README at verification time - not a stale claim.</span></div>
 <div class="step"><b>3. Decide</b><span>APPROVED, NEEDS_WORK, or INCONCLUSIVE is stored with confidence, reasoning, and evidence summary.</span></div>
 </div>
 <section class="card">
 <h2>1. Free studionet account and contract</h2>
 <p class="small">No wallet extension and no real funds: this page creates a studionet account in your browser, requests test GEN from the simulator faucet, and can deploy the GrantProof contract from its public GitHub source. The account key stays in your browser local storage - use it only on studionet.</p>
 <label for="contract">Contract address</label>
-<input id="contract" placeholder="Deploy below, or paste a GrantProof contract address (0x...)">
+<input id="contract" value="0x9EB4C0a72E81381c8852aCb5a32a77cA89d11Eb4" placeholder="Deploy below, or paste a GrantProof contract address (0x...)">
 <div class="row">
 <button class="ghost" id="accountBtn">Create / load free account</button>
 <button class="action" id="deployBtn">Deploy GrantProof contract</button>
@@ -63,7 +63,7 @@ a{color:#8ee6b5}.small{color:var(--muted);font-size:14px;line-height:1.55}
 </section>
 <section class="card">
 <h2>3. Verify against live GitHub evidence</h2>
-<p class="small">Verification fetches the repository metadata and README from GitHub inside the Intelligent Contract, so the verdict reflects the repository as it is when validators run - not when the milestone was written.</p>
+<p class="small">Verification fetches the repository page and README from GitHub inside the Intelligent Contract, so the verdict reflects the repository as it is when validators run - not when the milestone was written.</p>
 <div class="row">
 <button class="action" id="verifyBtn">Verify milestone</button>
 <button class="ghost" id="readBtn">Read stored milestone</button>
