@@ -124,7 +124,7 @@ $("accountBtn").onclick = () => busy($("accountBtn"), "Creating account...", asy
 $("deployBtn").onclick = () => busy($("deployBtn"), "Deploying - waiting for consensus...", async () => {
   await ensureAccount();
   out("Fetching contract source from GitHub and deploying to studionet. This can take a few minutes...");
-  const code = await (await fetch("https://raw.githubusercontent.com/DeeLea/grantproof-genlayer/main/contracts/grant_proof.py")).text();
+  const code = await (await fetch("https://raw.githubusercontent.com/DeeLea/grantproof-genlayer/main/contracts/grant_proof.py?v=" + Date.now())).text();
   const hash = await client.deployContract({ code, args: [], fees: await estimatedFees() });
   out("Deploy transaction sent: " + hash + "\nWaiting for validators to accept it...");
   const receipt = await waitAccepted(hash);
