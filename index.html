@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrantProof - Verify Grant Milestones on GenLayer</title>
+<meta name="description" content="Free dApp that verifies open-source grant milestones against live GitHub evidence with a GenLayer Intelligent Contract.">
+<style>
+:root{color-scheme:dark;--bg:#07130d;--card:#0f2118;--line:#24513a;--text:#eef7f0;--muted:#a9c4b2;--accent:#35d07f;--accent2:#ffd166}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 520px at 85% -10%,#14532d,transparent),var(--bg);color:var(--text)}
+main{max-width:980px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.02;margin:10px 0}
+.lead{color:var(--muted);font-size:19px;max-width:780px;line-height:1.55}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.04em}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:26px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.45}
+.step b{display:block;margin-bottom:6px}.step span{color:var(--muted);font-size:14px}
+.card{background:rgba(15,33,24,.94);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0}
+label{display:block;font-weight:700;margin:16px 0 8px}
+input,textarea{width:100%;background:#08170f;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 14px;font:inherit}
+textarea{min-height:104px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button.action{background:linear-gradient(135deg,var(--accent),#0f9d63);border:0;border-radius:12px;color:#04120a;padding:13px 18px;font-weight:800;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 18px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+pre{white-space:pre-wrap;word-break:break-word;background:#04100a;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:90px;color:#d8f3e2}
+.verdict{font-size:30px;font-weight:900;color:var(--accent2)}
+a{color:#8ee6b5}.small{color:var(--muted);font-size:14px;line-height:1.55}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">FREE ON GENLAYER STUDIONET - LIVE GITHUB EVIDENCE</span>
+<h1>GrantProof</h1>
+<p class="lead">Funders should not release the next grant tranche on a screenshot. Register a milestone and its acceptance criteria once, then let GenLayer validators fetch the public GitHub repository live, judge the evidence, and store the consensus verdict on-chain.</p>
+<div class="steps">
+<div class="step"><b>1. Register</b><span>The funder locks the milestone title, criteria, and evidence repository into the contract.</span></div>
+<div class="step"><b>2. Verify live</b><span>Validators fetch GitHub API metadata and the README at verification time - not a stale claim.</span></div>
+<div class="step"><b>3. Decide</b><span>APPROVED, NEEDS_WORK, or INCONCLUSIVE is stored with confidence, reasoning, and evidence summary.</span></div>
+</div>
+<section class="card">
+<h2>1. Free studionet account and contract</h2>
+<p class="small">No wallet extension and no real funds: this page creates a studionet account in your browser, requests test GEN from the simulator faucet, and can deploy the GrantProof contract from its public GitHub source. The account key stays in your browser local storage - use it only on studionet.</p>
+<label for="contract">Contract address</label>
+<input id="contract" placeholder="Deploy below, or paste a GrantProof contract address (0x...)">
+<div class="row">
+<button class="ghost" id="accountBtn">Create / load free account</button>
+<button class="action" id="deployBtn">Deploy GrantProof contract</button>
+</div>
+<p class="small" id="accountInfo"></p>
+</section>
+<section class="card">
+<h2>2. Register a grant milestone</h2>
+<label for="milestoneId">Milestone ID</label>
+<input id="milestoneId" value="example-verdict-hub-1">
+<label for="title">Milestone title</label>
+<input id="title" value="Ship a public GenLayer adjudication dApp">
+<label for="criteria">Acceptance criteria</label>
+<textarea id="criteria">The public repository contains a GenLayer intelligent contract, a free studionet frontend that deploys the contract and calls it end to end, and a README documenting the live demo and a verified on-chain outcome.</textarea>
+<label for="repo">Evidence repository (owner/name)</label>
+<input id="repo" value="DeeLea/verdict-hub-genlayer">
+<div class="row"><button class="action" id="createBtn">Register milestone on-chain</button></div>
+</section>
+<section class="card">
+<h2>3. Verify against live GitHub evidence</h2>
+<p class="small">Verification fetches the repository metadata and README from GitHub inside the Intelligent Contract, so the verdict reflects the repository as it is when validators run - not when the milestone was written.</p>
+<div class="row">
+<button class="action" id="verifyBtn">Verify milestone</button>
+<button class="ghost" id="readBtn">Read stored milestone</button>
+<button class="ghost" id="lastBtn">Read last verification</button>
+</div>
+<p class="verdict" id="verdict"></p>
+<pre id="out">Deploy or paste a contract address, register a milestone, then verify it. Consensus can take a few minutes.</pre>
+</section>
+<p class="small">Source: <a href="https://github.com/DeeLea/grantproof-genlayer">github.com/DeeLea/grantproof-genlayer</a> - Contract: <a href="https://github.com/DeeLea/grantproof-genlayer/blob/main/contracts/grant_proof.py">contracts/grant_proof.py</a> - Built on <a href="https://genlayer.com">GenLayer</a> studionet. GrantProof verdicts support funder review; they do not move funds by themselves.</p>
+</main>
+<script type="module">
+import { createClient, createAccount } from "https://esm.sh/genlayer-js@latest";
+import { studionet } from "https://esm.sh/genlayer-js@latest/chains";
+import { TransactionStatus } from "https://esm.sh/genlayer-js@latest/types";
+const $ = id => document.getElementById(id);
+const out = text => { $("out").textContent = typeof text === "string" ? text : JSON.stringify(text, null, 2); };
+let client = null;
+function showRecord(value) {
+  let record = value;
+  try { record = JSON.parse(value); } catch (e) {}
+  if (record && typeof record === "object") {
+    $("verdict").textContent = record.verdict ? record.verdict + " - confidence " + record.confidence + "/100" : (record.status || "");
+    out(record);
+  } else { $("verdict").textContent = ""; out(String(value)); }
+}
+async function ensureAccount() {
+  if (client) return client;
+  const pk = localStorage.getItem("grantproof_pk");
+  const account = pk ? createAccount(pk) : createAccount();
+  if (!pk && account.privateKey) localStorage.setItem("grantproof_pk", account.privateKey);
+  client = createClient({ chain: studionet, account });
+  $("accountInfo").textContent = "Studionet account: " + account.address;
+  try { await client.requestFaucet(); } catch (e) { console.warn("faucet", e); }
+  return client;
+}
+function contractAddress() {
+  const address = $("contract").value.trim();
+  if (!address) throw new Error("Deploy the contract first, or paste a GrantProof contract address.");
+  return address;
+}
+async function waitAccepted(hash) {
+  return client.waitForTransactionReceipt({ hash, status: TransactionStatus.ACCEPTED, interval: 5000, retries: 120 });
+}
+async function busy(button, label, fn) {
+  const old = button.textContent;
+  button.disabled = true; button.textContent = label;
+  try { await fn(); } catch (e) { console.error(e); out("Error: " + (e && e.message ? e.message : String(e))); }
+  finally { button.disabled = false; button.textContent = old; }
+}
+$("accountBtn").onclick = () => busy($("accountBtn"), "Creating account...", async () => {
+  await ensureAccount();
+  out("Free studionet account ready. Now deploy the GrantProof contract.");
+});
+$("deployBtn").onclick = () => busy($("deployBtn"), "Deploying - waiting for consensus...", async () => {
+  await ensureAccount();
+  out("Fetching contract source from GitHub and deploying to studionet. This can take a few minutes...");
+  const code = await (await fetch("https://raw.githubusercontent.com/DeeLea/grantproof-genlayer/main/contracts/grant_proof.py")).text();
+  const hash = await client.deployContract({ code, args: [] });
+  out("Deploy transaction sent: " + hash + "\nWaiting for validators to accept it...");
+  const receipt = await waitAccepted(hash);
+  const address = receipt?.data?.contract_address || receipt?.contractAddress || receipt?.data?.contractAddress;
+  if (!address) { out({ message: "Deploy accepted but address not found in receipt. Check the transaction in the explorer.", hash, receipt }); return; }
+  $("contract").value = address;
+  localStorage.setItem("grantproof_contract", address);
+  out({ message: "GrantProof deployed on studionet.", contract: address, deploy_transaction: hash });
+});
+$("createBtn").onclick = () => busy($("createBtn"), "Registering milestone...", async () => {
+  await ensureAccount();
+  const hash = await client.writeContract({ address: contractAddress(), functionName: "create_milestone", args: [$("milestoneId").value.trim(), $("title").value.trim(), $("criteria").value.trim(), $("repo").value.trim()], value: 0n });
+  out("Milestone transaction sent: " + hash + "\nWaiting for acceptance...");
+  await waitAccepted(hash);
+  const stored = await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] });
+  showRecord(stored);
+});
+$("verifyBtn").onclick = () => busy($("verifyBtn"), "Verifying live GitHub evidence...", async () => {
+  await ensureAccount();
+  out("Validators are fetching the GitHub repository and judging it against the registered criteria. Consensus can take a few minutes...");
+  const hash = await client.writeContract({ address: contractAddress(), functionName: "verify_milestone", args: [$("milestoneId").value.trim()], value: 0n });
+  out("Verification transaction sent: " + hash + "\nWaiting for validator consensus...");
+  await waitAccepted(hash);
+  const stored = await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] });
+  showRecord(stored);
+});
+$("readBtn").onclick = () => busy($("readBtn"), "Reading...", async () => {
+  await ensureAccount();
+  showRecord(await client.readContract({ address: contractAddress(), functionName: "get_milestone", args: [$("milestoneId").value.trim()] }));
+});
+$("lastBtn").onclick = () => busy($("lastBtn"), "Reading...", async () => {
+  await ensureAccount();
+  showRecord(await client.readContract({ address: contractAddress(), functionName: "get_last_verification", args: [] }));
+});
+const saved = localStorage.getItem("grantproof_contract");
+if (saved) $("contract").value = saved;
+</script>
+</body>
+</html>
