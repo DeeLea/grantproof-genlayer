@@ -88,7 +88,7 @@ Do not approve based on the title or criteria alone; approval needs concrete evi
 
 Respond with JSON only, exactly these keys:
 {{"verdict": "APPROVED" or "NEEDS_WORK" or "INCONCLUSIVE", "confidence": integer 0-100, "reasoning": "2-4 sentences citing the criteria and the fetched GitHub evidence", "evidence_summary": "one sentence naming the repository, its language or license, and its last push date from the fetched evidence"}}"""
-            return gl.nondet.exec_prompt(prompt, response_format="json")
+            return json.dumps(gl.nondet.exec_prompt(prompt, response_format="json"))
 
         result = gl.eq_principle.prompt_non_comparative(
             leader_fn,
