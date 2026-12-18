@@ -52,8 +52,8 @@ class GrantProof(gl.Contract):
 
         def leader_fn():
             response = gl.nondet.web.get("https://api.github.com/repos/" + repo)
-            if response.status_code >= 400:
-                raise gl.vm.UserError(f"GitHub API returned status {response.status_code} for {repo}")
+            if response.status >= 400:
+                raise gl.vm.UserError(f"GitHub API returned status {response.status} for {repo}")
             data = json.loads(response.body.decode("utf-8"))
             license_info = data.get("license") or {}
             evidence = {"full_name": data.get("full_name", ""), "description": data.get("description") or "", "html_url": data.get("html_url", ""), "language": data.get("language") or "", "license": license_info.get("spdx_id", ""), "archived": bool(data.get("archived", False)), "fork": bool(data.get("fork", False)), "default_branch": data.get("default_branch", "main"), "created_at": data.get("created_at", ""), "pushed_at": data.get("pushed_at", ""), "stargazers_count": data.get("stargazers_count", 0), "forks_count": data.get("forks_count", 0), "open_issues_count": data.get("open_issues_count", 0), "topics": data.get("topics", [])}
@@ -61,7 +61,7 @@ class GrantProof(gl.Contract):
             try:
                 raw_url = "https://raw.githubusercontent.com/" + repo + "/" + evidence["default_branch"] + "/README.md"
                 readme_response = gl.nondet.web.get(raw_url)
-                if readme_response.status_code < 400:
+                if readme_response.status < 400:
                     readme = readme_response.body.decode("utf-8", errors="ignore")[:6000]
             except Exception:
                 readme = ""
